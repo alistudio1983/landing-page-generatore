@@ -1,0 +1,108 @@
+import streamlit as st
+import google.generativeai as genai
+
+# إعدادات الصفحة الأساسية
+st.set_page_config(page_title="مصنع صفحات الهبوط الاحترافية", page_icon="🚀", layout="wide")
+
+# تصميم CSS لضبط الاتجاه من اليمين لليسار (RTL) وتجميل الواجهة
+st.markdown("""
+<style>
+    body, .stApp {
+        direction: rtl;
+        text-align: right;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .stTextInput>div>div>input, .stTextArea>div>div>textarea {
+        text-align: right;
+    }
+    .result-box {
+        background-color: #1e293b;
+        padding: 30px;
+        border-radius: 15px;
+        border: 1px solid #10b981;
+        color: white;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+st.title("🚀 مصنع صفحات الهبوط (Landing Pages CRO)")
+st.markdown("قم بتوليد صفحة هبوط مبنية على نموذج **AIDA** التسويقي، مخصصة بالكامل للسوق الذي تستهدفه لزيادة المبيعات.")
+
+# القائمة الجانبية للإعدادات
+with st.sidebar:
+    st.header("⚙️ إعدادات الربط")
+    api_key = st.text_input("Gemini API Key", type="password", help="أدخل مفتاح جوجل هنا")
+    
+    st.header("🌍 إعدادات السوق")
+    # ⚡️ الإضافة الجديدة: اختيار الدولة المستهدفة
+    target_country = st.selectbox(
+        "الدولة المستهدفة", 
+        [
+            "المغرب 🇲🇦", 
+            "السعودية 🇸🇦", 
+            "عُمان 🇴🇲", 
+            "العراق 🇮🇶", 
+            "الإمارات 🇦🇪", 
+            "مصر 🇪🇬", 
+            "الكويت 🇰🇼", 
+            "عالمي (لغة عربية فصحى مبسطة)"
+        ]
+    )
+
+    st.header("📦 تفاصيل المنتج")
+    product_name = st.text_input("اسم المنتج", "مثال: مصل نمو الشعر بالزيوت الطبيعية")
+    target_audience = st.text_input("الجمهور المستهدف", "مثال: النساء اللواتي يعانين من تساقط الشعر")
+    main_benefit = st.text_area("الفائدة الكبرى", "مثال: يوقف التساقط في 15 يوماً، مكونات طبيعية 100%")
+    
+    generate_btn = st.button("✨ توليد صفحة الهبوط", use_container_width=True)
+
+# منطق التوليد
+if generate_btn:
+    if not api_key:
+        st.error("⚠️ المرجو إدخال مفتاح Gemini API في القائمة الجانبية.")
+    elif not product_name or not main_benefit:
+        st.warning("⚠️ المرجو إدخال اسم المنتج والفائدة الكبرى على الأقل.")
+    else:
+        with st.spinner(f"جاري تحليل سوق {target_country} وكتابة نصوص صفحة الهبوط..."):
+            try:
+                # إعداد الذكاء الاصطناعي
+                genai.configure(api_key=api_key)
+                model = genai.GenerativeModel('gemini-1.5-flash')
+                
+                # ⚡️ هندسة الأوامر (Prompt Engineering) القوية
+                prompt = f"""
+                أنت خبير كتابة إعلانية (Copywriter) ومختص في تحسين معدلات التحويل (CRO) في التجارة الإلكترونية.
+                المهمة: كتابة محتوى صفحة هبوط (Landing Page) بيعية لمنتج: "{product_name}".
+                الجمهور المستهدف: "{target_audience}".
+                الفائدة الكبرى: "{main_benefit}".
+                الدولة المستهدفة للبيع: "{target_country}".
+
+                قواعد صارمة:
+                1. استخدم إطار AIDA (الانتباه، الاهتمام، الرغبة، الفعل).
+                2. خصص النص ليتناسب تماماً مع لهجة وثقافة "{target_country}" (استخدم مصطلحات مقبولة في هذا البلد).
+                3. يجب أن تكون العملة المستخدمة في العروض هي العملة الرسمية لدولة "{target_country}".
+
+                قم بتنظيم صفحة الهبوط بالأقسام التالية (استخدم الرموز التعبيرية والـ Markdown للتنسيق):
+                
+                1. 🎯 العنوان الرئيسي (Headline): يخطف الانتباه فوراً ويعالج أكبر ألم للعميل.
+                2. ✨ الوصف المشوق (Interest): فقرة قصيرة تبرز المشكلة وكيف يحلها المنتج.
+                3. ❤️ الرغبة (Desire): 3 إلى 5 نقاط (Bullet points) تبرز الفوائد العاطفية والمادية.
+                4. 🛡️ رسائل الثقة (Trust Badges): 3 رسائل مصممة لـ "{target_country}" (مثل: الدفع عند الاستلام متاح، شحن سريع لكل المدن، ضمان استرجاع الأموال).
+                5. 🗣️ آراء العملاء (Testimonials): 3 تقييمات وهمية إيجابية بأسماء أشخاص حقيقية ومنتشرة جداً في "{target_country}".
+                6. ❓ الأسئلة الشائعة (FAQ): 3 أسئلة شائعة وإجاباتها المقنعة.
+                7. 🛒 دعوة للعمل (Call to Action): زر قوي للشراء + السعر النهائي بعملة "{target_country}".
+
+                اكتب باللغة العربية فقط وبأسلوب إقناعي قوي وجاهز للنسخ في منشئ الصفحات (Page Builder).
+                """
+                
+                response = model.generate_content(prompt)
+                
+                st.success("🎉 تم توليد صفحة الهبوط بنجاح!")
+                
+                # عرض النتيجة في مربع احترافي
+                st.markdown("<div class='result-box'>", unsafe_allow_html=True)
+                st.markdown(response.text)
+                st.markdown("</div>", unsafe_allow_html=True)
+                
+            except Exception as e:
+                st.error(f"حدث خطأ أثناء الاتصال بالذكاء الاصطناعي: {e}")
